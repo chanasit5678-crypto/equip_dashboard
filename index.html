@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SENd — คลังอุปกรณ์การตลาด</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0f1117;  --bg2:    #161b26;  --bg3:    #1e2535;
+  --border:   #2a3347;  --border2:#354060;
+  --ink:      #e8ecf4;  --ink2:   #8b96b0;  --ink3:   #4a5568;
+  --accent:   #f59e0b;  --accent-l:#fef3c7; --accent-d:#d97706;
+  --green:    #10b981;  --green-l: #d1fae5;
+  --red:      #ef4444;  --red-l:   #fee2e2;
+  --blue:     #3b82f6;  --blue-l:  #dbeafe;
+  --orange:   #f97316;  --orange-l:#ffedd5;
+  --font:     'Sarabun', sans-serif;
+  --mono:     'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;min-height:100vh}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{flex:1;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+.sb-logo{padding:22px 18px 16px;border-bottom:1px solid var(--border)}
+.sb-brand{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent);letter-spacing:2px}
+.sb-sub{font-size:10px;color:var(--ink3);font-family:var(--mono);margin-top:3px;letter-spacing:1px;text-transform:uppercase}
+.sb-nav{padding:12px 10px;flex:1}
+.sb-section{font-size:9px;color:var(--ink3);font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;padding:12px 8px 6px}
+.sb-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;background:none;border:none;color:var(--ink2);font-size:13px;font-family:var(--font);cursor:pointer;text-align:left;border-radius:6px;transition:.15s;border:1px solid transparent}
+.sb-btn:hover{background:var(--bg3);color:var(--ink);border-color:var(--border)}
+.sb-btn.on{background:rgba(245,158,11,.12);color:var(--accent);border-color:rgba(245,158,11,.3)}
+.sb-btn .ico{font-size:15px;width:20px;text-align:center}
+.sb-btn .cnt{margin-left:auto;font-size:10px;background:var(--border2);padding:2px 6px;border-radius:4px;font-family:var(--mono)}
+.sb-btn.on .cnt{background:rgba(245,158,11,.25);color:var(--accent)}
+.sb-footer{padding:14px 16px;border-top:1px solid var(--border)}
+.sb-status{font-size:10px;font-family:var(--mono);color:var(--ink3)}
+.sb-status.ok{color:var(--green)}
+.sb-status.err{color:var(--red)}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:var(--mono);font-size:13px;color:var(--ink2);letter-spacing:1px;text-transform:uppercase}
+.topbar-r{display:flex;gap:8px;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 16px;border-radius:6px;border:1px solid transparent;cursor:pointer;font-size:13px;font-weight:500;font-family:var(--font);transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn-accent{background:var(--accent);color:#000;border-color:var(--accent)}.btn-accent:hover{background:var(--accent-d)}
+.btn-green{background:rgba(16,185,129,.15);color:var(--green);border-color:rgba(16,185,129,.3)}.btn-green:hover{background:rgba(16,185,129,.25)}
+.btn-red{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.3)}.btn-red:hover{background:rgba(239,68,68,.25)}
+.btn-blue{background:rgba(59,130,246,.15);color:var(--blue);border-color:rgba(59,130,246,.3)}.btn-blue:hover{background:rgba(59,130,246,.25)}
+.btn-ghost{background:transparent;color:var(--ink2);border-color:var(--border)}.btn-ghost:hover{background:var(--bg3);color:var(--ink)}
+.btn-orange{background:rgba(249,115,22,.15);color:var(--orange);border-color:rgba(249,115,22,.3)}.btn-orange:hover{background:rgba(249,115,22,.25)}
+.btn-sm{padding:4px 11px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+
+/* ── PAGES ── */
+.page{display:none;padding:22px}
+.page.on{display:block}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.ph h1{font-size:20px;font-weight:700;font-family:var(--mono);letter-spacing:-0.5px;color:var(--ink)}
+.ph p{font-size:11px;color:var(--ink3);margin-top:3px;font-family:var(--mono)}
+.ph-r{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.accent::before{background:var(--accent)}.kpi.green::before{background:var(--green)}
+.kpi.red::before{background:var(--red)}.kpi.blue::before{background:var(--blue)}
+.kpi-label{font-size:10px;color:var(--ink3);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.kpi-val{font-size:26px;font-weight:700;font-family:var(--mono);letter-spacing:-1px}
+.kpi.accent .kpi-val{color:var(--accent)}.kpi.green .kpi-val{color:var(--green)}
+.kpi.red .kpi-val{color:var(--red)}.kpi.blue .kpi-val{color:var(--blue)}
+.kpi-sub{font-size:11px;color:var(--ink3);margin-top:4px;font-family:var(--mono)}
+
+/* ── BOX ── */
+.box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px}
+.box-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.box-title{font-size:11px;font-weight:600;color:var(--ink3);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{padding:7px 10px;text-align:left;font-weight:600;color:var(--ink3);font-size:10px;border-bottom:1px solid var(--border2);font-family:var(--mono);text-transform:uppercase;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--ink)}
+td.r{text-align:right;font-family:var(--mono)}
+td.c{text-align:center}
+tr:hover td{background:rgba(255,255,255,.02)}
+tr:last-child td{border-bottom:none}
+.empty-row{text-align:center;padding:32px;color:var(--ink3);font-size:13px}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;font-family:var(--mono);white-space:nowrap}
+.t-in{background:rgba(59,130,246,.15);color:var(--blue)}
+.t-out{background:rgba(239,68,68,.15);color:var(--red)}
+.t-ok{background:rgba(16,185,129,.15);color:var(--green)}
+.t-void{background:rgba(74,85,104,.2);color:var(--ink3);text-decoration:line-through}
+.t-warn{background:rgba(245,158,11,.15);color:var(--accent)}
+.t-low{background:rgba(239,68,68,.2);color:#fca5a5}
+
+/* ── STOCK BAR ── */
+.stock-bar{height:5px;background:var(--border2);border-radius:3px;overflow:hidden;margin-top:6px}
+.stock-fill{height:100%;border-radius:3px;transition:width .4s}
+.stock-fill.ok{background:var(--green)}.stock-fill.warn{background:var(--accent)}.stock-fill.low{background:var(--red)}
+
+/* ── FORM ── */
+.form-section{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px}
+.fs-title{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;font-family:var(--mono);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.fs-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fg{margin-bottom:0}
+.fg label{display:block;font-size:10px;font-weight:600;color:var(--ink3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;font-family:var(--mono)}
+.fc{width:100%;padding:8px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;font-size:13px;color:var(--ink);font-family:var(--font);outline:none;transition:border .15s}
+.fc:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.1)}
+.fc::placeholder{color:var(--ink3)}
+select.fc{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b96b0' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+select.fc option{background:var(--bg3)}
+.fc:read-only{background:var(--bg);color:var(--ink3);cursor:default}
+.form-btns{display:flex;gap:8px;margin-top:14px}
+
+/* ── CRUD BAR ── */
+.crud-bar{display:flex;gap:6px;align-items:center;margin-bottom:14px;padding:8px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);flex-wrap:wrap}
+.crud-bar-title{font-size:10px;color:var(--ink3);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;flex:1}
+
+/* ── ALERT / TOAST ── */
+.alert{padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px;border:1px solid transparent;font-family:var(--mono)}
+.a-ok{background:rgba(16,185,129,.1);color:var(--green);border-color:rgba(16,185,129,.2)}
+.a-err{background:rgba(239,68,68,.1);color:var(--red);border-color:rgba(239,68,68,.2)}
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:var(--bg3);color:var(--ink);padding:10px 16px;border-radius:8px;font-size:12px;font-family:var(--mono);border:1px solid var(--border2);opacity:0;transform:translateY(8px);transition:.25s}
+.toast.in{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:rgba(16,185,129,.4);color:var(--green)}
+.toast.err{border-color:rgba(239,68,68,.4);color:var(--red)}
+.toast.warn{border-color:rgba(245,158,11,.4);color:var(--accent)}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:22px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:14px;font-weight:700;font-family:var(--mono);color:var(--ink)}
+.modal-x{background:none;border:none;font-size:18px;cursor:pointer;color:var(--ink3);line-height:1}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* ── SETTINGS ── */
+.set-block{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px}
+.set-label{font-size:10px;font-weight:600;color:var(--ink3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+pre.code-block{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:11px;font-family:var(--mono);color:var(--ink2);line-height:1.7;overflow-x:auto;white-space:pre-wrap}
+
+/* ── STOCK GRID ── */
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.stock-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;transition:.15s}
+.stock-card:hover{border-color:var(--border2);background:var(--bg3)}
+.sc-name{font-size:13px;font-weight:600;margin-bottom:8px;line-height:1.3}
+.sc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sc-lbl{font-size:10px;color:var(--ink3);font-family:var(--mono)}
+.sc-val{font-size:13px;font-weight:700;font-family:var(--mono)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page.on > *{animation:fadeUp .2s ease forwards}
+
+@media(max-width:900px){
+  .sidebar{width:50px;min-width:50px}
+  .sb-btn span,.sb-section,.sb-sub,.sb-brand-text,.sb-footer{display:none}
+  .sb-btn{justify-content:center;padding:11px}
+  .page{padding:14px}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .two-col,.form-grid,.form-grid-3{grid-template-columns:1fr}
+  .stock-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-brand">SENd</div>
+    <div class="sb-sub">คลังอุปกรณ์การตลาด</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-section">ภาพรวม</div>
+    <button class="sb-btn on" onclick="nav('overview')"><span class="ico">📊</span><span>ภาพรวมสต็อก</span></button>
+    <div class="sb-section">บันทึก</div>
+    <button class="sb-btn" onclick="nav('receive')"><span class="ico">📥</span><span>นำเข้าอุปกรณ์</span><span class="cnt" id="cnt-receive">0</span></button>
+    <button class="sb-btn" onclick="nav('issue')"><span class="ico">📤</span><span>เบิกจ่ายอุปกรณ์</span><span class="cnt" id="cnt-issue">0</span></button>
+    <div class="sb-section">รายงาน</div>
+    <button class="sb-btn" onclick="nav('report')"><span class="ico">📋</span><span>รายงานสรุป</span></button>
+    <button class="sb-btn" onclick="nav('log')"><span class="ico">🗂️</span><span>ประวัติการแก้ไข</span><span class="cnt" id="cnt-log">0</span></button>
+    <div class="sb-section">ระบบ</div>
+    <button class="sb-btn" onclick="nav('settings')"><span class="ico">⚙️</span><span>ตั้งค่า Sheet</span></button>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-status" id="sync-status">● ยังไม่ได้เชื่อมต่อ</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+<div class="topbar">
+  <div class="topbar-title" id="topbar-title">INVENTORY_OVERVIEW</div>
+  <div class="topbar-r">
+    <button class="btn btn-ghost btn-sm" onclick="syncAll()">↺ SYNC</button>
+    <button class="btn btn-green btn-sm" onclick="nav('receive')">＋ นำเข้า</button>
+    <button class="btn btn-accent btn-sm" onclick="nav('issue')">↑ เบิกจ่าย</button>
+  </div>
+</div>
+
+<!-- ════ OVERVIEW ════ -->
+<div id="page-overview" class="page on">
+  <div class="ph">
+    <div><h1>STOCK_OVERVIEW</h1><p>ยอดคงเหลือ = นำเข้า − เบิกจ่าย (ไม่รวมยกเลิก)</p></div>
+    <div class="ph-r"><button class="btn btn-ghost btn-sm" onclick="renderAll()">↺ รีเฟรช</button></div>
+  </div>
+  <div class="kpi-row" id="kpi-row"></div>
+  <div class="stock-grid" id="stock-grid"></div>
+  <div class="box">
+    <div class="box-hd"><div class="box-title">รายการทั้งหมด — คงเหลือ</div></div>
+    <div class="tbl-wrap">
+      <table><thead><tr><th>#</th><th>รายการอุปกรณ์</th><th>ราคา/หน่วย</th><th>นำเข้า (ชิ้น)</th><th>เบิกจ่าย (ชิ้น)</th><th>คงเหลือ (ชิ้น)</th><th>มูลค่าคงเหลือ (฿)</th><th>สถานะ</th></tr></thead>
+      <tbody id="overview-table"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RECEIVE ════ -->
+<div id="page-receive" class="page">
+  <div class="ph"><div><h1>RECEIVE_ITEMS</h1><p>บันทึกการนำเข้าอุปกรณ์เข้าคลัง</p></div></div>
+  <div class="two-col">
+    <div class="form-section">
+      <div class="fs-title"><span class="fs-dot" style="background:var(--blue)"></span>เพิ่มรายการนำเข้า</div>
+      <div id="alert-rcv"></div>
+      <div class="crud-bar">
+        <span class="crud-bar-title">Action</span>
+        <button class="btn btn-green btn-sm" onclick="setRcvMode('add')">＋ เพิ่ม</button>
+        <button class="btn btn-blue btn-sm" onclick="openSelectModal('receive','edit')">✏️ แก้ไข</button>
+        <button class="btn btn-red btn-sm" onclick="openSelectModal('receive','delete')">🗑 ลบ</button>
+        <button class="btn btn-orange btn-sm" onclick="openSelectModal('receive','void')">⊘ ยกเลิก</button>
+      </div>
+      <div id="rcv-form">
+        <div class="fg" style="margin-bottom:10px"><label>รายการอุปกรณ์ *</label>
+          <select id="rcv-item" class="fc"><option value="">-- เลือกรายการ --</option></select></div>
+        <div class="form-grid" style="margin-bottom:10px">
+          <div class="fg"><label>จำนวนนำเข้า *</label><input type="number" id="rcv-qty" class="fc" placeholder="0" min="1"></div>
+          <div class="fg"><label>ราคา/หน่วย (฿)</label><input type="number" id="rcv-price" class="fc" placeholder="0.00" min="0" step="0.01"></div>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px">
+          <div class="fg"><label>วันที่รับ</label><input type="date" id="rcv-date" class="fc"></div>
+          <div class="fg"><label>ผู้รับ / แหล่งที่มา</label><input type="text" id="rcv-person" class="fc" placeholder="ชื่อ / ผู้จัดหา"></div>
+        </div>
+        <div class="fg" style="margin-bottom:0"><label>หมายเหตุ</label><input type="text" id="rcv-note" class="fc" placeholder="(ไม่บังคับ)"></div>
+        <div class="form-btns">
+          <button class="btn btn-accent" id="btn-rcv-save" onclick="saveReceive()" style="flex:1">📥 บันทึกนำเข้า</button>
+          <button class="btn btn-ghost" onclick="resetRcvForm()">ล้าง</button>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><div class="box-title">ประวัติการนำเข้า</div></div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>#</th><th>รายการ</th><th>จำนวน</th><th>วันที่</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody id="rcv-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ISSUE ════ -->
+<div id="page-issue" class="page">
+  <div class="ph"><div><h1>ISSUE_ITEMS</h1><p>บันทึกการเบิกจ่ายอุปกรณ์ออกจากคลัง</p></div></div>
+  <div class="two-col">
+    <div class="form-section">
+      <div class="fs-title"><span class="fs-dot" style="background:var(--accent)"></span>เบิกจ่ายอุปกรณ์</div>
+      <div id="alert-iss"></div>
+      <div class="crud-bar">
+        <span class="crud-bar-title">Action</span>
+        <button class="btn btn-green btn-sm" onclick="setIssMode('add')">＋ เพิ่ม</button>
+        <button class="btn btn-blue btn-sm" onclick="openSelectModal('issue','edit')">✏️ แก้ไข</button>
+        <button class="btn btn-red btn-sm" onclick="openSelectModal('issue','delete')">🗑 ลบ</button>
+        <button class="btn btn-orange btn-sm" onclick="openSelectModal('issue','void')">⊘ ยกเลิก</button>
+      </div>
+      <div id="iss-form">
+        <div class="form-grid" style="margin-bottom:10px">
+          <div class="fg"><label>วันที่เบิก</label><input type="date" id="iss-date" class="fc"></div>
+          <div class="fg"><label>รายการอุปกรณ์ *</label>
+            <select id="iss-item" class="fc" onchange="updateIssStock()"><option value="">-- เลือกรายการ --</option></select></div>
+        </div>
+        <div class="fg" style="margin-bottom:10px"><label>คงเหลือในสต็อก</label>
+          <input type="text" id="iss-stock" class="fc" readonly placeholder="เลือกรายการก่อน"></div>
+        <div class="form-grid" style="margin-bottom:10px">
+          <div class="fg"><label>จำนวนเบิก *</label><input type="number" id="iss-qty" class="fc" placeholder="0" min="1"></div>
+          <div class="fg"><label>ผู้เบิก / ผู้รับ *</label><input type="text" id="iss-person" class="fc" placeholder="ชื่อผู้เบิก"></div>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px">
+          <div class="fg"><label>จังหวัด</label><input type="text" id="iss-province" class="fc" placeholder="เช่น อุบลราชธานี"></div>
+          <div class="fg"><label>วัตถุประสงค์</label><input type="text" id="iss-purpose" class="fc" placeholder="เช่น แจกลูกค้า"></div>
+        </div>
+        <div class="fg" style="margin-bottom:0"><label>หมายเหตุ</label><input type="text" id="iss-note" class="fc" placeholder="(ไม่บังคับ)"></div>
+        <div class="form-btns">
+          <button class="btn btn-accent" id="btn-iss-save" onclick="saveIssue()" style="flex:1">📤 บันทึกเบิกจ่าย</button>
+          <button class="btn btn-ghost" onclick="resetIssForm()">ล้าง</button>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><div class="box-title">ประวัติการเบิกจ่าย</div></div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>#</th><th>วันที่</th><th>รายการ</th><th>จำนวน</th><th>ผู้เบิก</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody id="iss-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ REPORT ════ -->
+<div id="page-report" class="page">
+  <div class="ph"><div><h1>SUMMARY_REPORT</h1><p>รายงานภาพรวมอุปกรณ์การตลาด SENd</p></div>
+    <div class="ph-r"><button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export CSV</button></div>
+  </div>
+  <div class="kpi-row" id="report-kpi"></div>
+  <div class="box">
+    <div class="box-hd"><div class="box-title">สรุปรายการทั้งหมด</div></div>
+    <div class="tbl-wrap">
+      <table><thead><tr><th>#</th><th>รายการ</th><th>ราคา/หน่วย</th><th>นำเข้า (ชิ้น)</th><th>มูลค่านำเข้า</th><th>เบิกจ่าย (ชิ้น)</th><th>มูลค่าเบิก</th><th>คงเหลือ (ชิ้น)</th><th>มูลค่าคงเหลือ</th></tr></thead>
+      <tbody id="report-table"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ════ LOG ════ -->
+<div id="page-log" class="page">
+  <div class="ph"><div><h1>EDIT_LOG</h1><p>ประวัติการดำเนินการทั้งหมด</p></div>
+    <div class="ph-r">
+      <select id="log-filter" class="fc" style="width:150px;padding:6px 26px 6px 9px" onchange="renderLog()">
+        <option value="">ทุก Action</option>
+        <option value="นำเข้า">นำเข้า</option>
+        <option value="เบิกจ่าย">เบิกจ่าย</option>
+        <option value="แก้ไข">แก้ไข</option>
+        <option value="ลบ">ลบ</option>
+        <option value="ยกเลิก">ยกเลิก</option>
+      </select>
+    </div>
+  </div>
+  <div class="box">
+    <div class="tbl-wrap">
+      <table><thead><tr><th>#</th><th>วันที่-เวลา</th><th>Action</th><th>Sheet</th><th>รายการ</th><th>จำนวน</th><th>ผู้ดำเนินการ</th><th>หมายเหตุ</th></tr></thead>
+      <tbody id="log-table"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SETTINGS ════ -->
+<div id="page-settings" class="page">
+  <div class="ph"><div><h1>SETTINGS</h1><p>ตั้งค่าเชื่อมต่อ Google Sheets</p></div></div>
+  <div class="box" style="max-width:640px">
+    <div class="box-hd"><div class="box-title">Apps Script URL</div></div>
+    <p style="font-size:12px;color:var(--ink3);margin-bottom:14px;line-height:1.7;font-family:var(--mono)">
+      Deploy Apps Script จาก Google Sheets SENd อุปกรณ์ตลาด แล้วนำ URL มาวาง<br>
+      <span style="color:var(--ink2)">เมื่อตั้งค่าแล้ว ทุกการบันทึก/แก้ไข/ลบ/ยกเลิก จะ sync ลง Sheet ทันที</span>
+    </p>
+    <div class="set-block">
+      <div class="set-label">Web App URL</div>
+      <div style="display:flex;gap:8px">
+        <input type="url" id="api-url-input" class="fc" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:var(--mono);font-size:12px">
+        <button class="btn btn-accent" onclick="saveApiUrl()">💾 บันทึก</button>
+        <button class="btn btn-ghost" onclick="testApiUrl()">↺ ทดสอบ</button>
+      </div>
+      <div id="api-status" style="font-size:11px;font-family:var(--mono);margin-top:6px;color:var(--ink3)"></div>
+    </div>
+    <div class="set-block">
+      <div class="set-label">สถานะการเชื่อมต่อ</div>
+      <div style="font-size:12px;font-family:var(--mono);color:var(--ink3)" id="conn-info">—</div>
+    </div>
+    <div class="set-block">
+      <div class="set-label">Code ตัวอย่าง Apps Script</div>
+      <pre class="code-block">function doGet(e) {
+  const p = e.parameter;
+  const action = p.action || 'read';
+  const sheet = p.sheet || 'นำเข้า';
+  const callback = p.callback || null;
+  // ...handle action...
+  return res({ok:true, data:[]}, callback);
+}
+function res(obj, cb) {
+  if(cb) return ContentService.createTextOutput(cb+'('+JSON.stringify(obj)+')')
+           .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(JSON.stringify(obj))
+           .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </div>
+  </div>
+</div>
+
+</div></div><!-- /.main /.shell -->
+
+<!-- MODAL: Select for Edit/Delete/Void -->
+<div class="modal-bg" id="select-modal">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title" id="sm-title">เลือกรายการ</div><button class="modal-x" onclick="closeModal('select-modal')">×</button></div>
+    <div id="sm-body"></div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeModal('select-modal')">ยกเลิก</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Edit -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title" id="em-title">✏️ แก้ไขรายการ</div><button class="modal-x" onclick="closeModal('edit-modal')">×</button></div>
+    <div id="em-body"></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('edit-modal')">ยกเลิก</button>
+      <button class="btn btn-accent" onclick="confirmEdit()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Delete -->
+<div class="modal-bg" id="del-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hd"><div class="modal-title">🗑 ยืนยันการลบ</div><button class="modal-x" onclick="closeModal('del-modal')">×</button></div>
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:16px;font-family:var(--mono)" id="del-msg"></p>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('del-modal')">ยกเลิก</button>
+      <button class="btn btn-red" onclick="confirmDelete()">🗑 ลบ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+'use strict';
+
+// ══ DATA ══
+const ITEMS = [
+  'กระเป๋าผ้า SENd','ถุงตาข่ายใหญ่แบบบาง','ถุงพลาสติกใส',
+  'แรคท้ายรถมอเตอร์ไซต์พับ','กล่องไรเดอร์','ตระกร้าผ้า',
+  'โปรชัวร์','ป้ายกองโจร','ป้ายรถแห่','รถแห่โฆษณา',
+  'ค่า Influencer','ค่าโฆษณา Facebook','โปรโมชั่นซักฟรี',
+  'โปรโมชั่นส่งฟรี','แม่บ้านแนะนำ App SENd'
+];
+
+let prices   = {};  // item → price
+let receives = [];  // {id, item, qty, price, date, person, note, status}
+let issues   = [];  // {id, item, qty, date, person, province, purpose, note, status}
+let logs     = [];  // {id, dt, action, sheet, item, qty, user, note}
+let rcvId=1, issId=1, logId=1;
+let editState = null, deleteState = null;
+let API_URL = localStorage.getItem('send_equip_api') || '';
+
+// ══ INIT ══
+function init() {
+  const today = new Date().toISOString().split('T')[0];
+  ['rcv-date','iss-date'].forEach(id => { const e = g(id); if(e) e.value = today; });
+  populateSelects();
+  if(API_URL) { g('api-url-input') && (g('api-url-input').value = API_URL); }
+  renderAll();
+  if(API_URL) loadFromSheet();
+  setInterval(() => { if(API_URL) loadFromSheet(); }, 30000);
+}
+
+function populateSelects() {
+  ['rcv-item','iss-item'].forEach(id => {
+    const sel = g(id); if(!sel) return;
+    sel.innerHTML = '<option value="">-- เลือกรายการ --</option>'
+      + ITEMS.map(i => `<option value="${i}">${i}</option>`).join('');
+  });
+}
+
+// ══ NAV ══
+const TITLES = {
+  overview:'INVENTORY_OVERVIEW', receive:'RECEIVE_ITEMS', issue:'ISSUE_ITEMS',
+  report:'SUMMARY_REPORT', log:'EDIT_LOG', settings:'SETTINGS'
+};
+const SB_MAP = {overview:0,receive:1,issue:2,report:3,log:4,settings:5};
+
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('on'));
+  g('page-'+id).classList.add('on');
+  document.querySelectorAll('.sb-btn')[SB_MAP[id]]?.classList.add('on');
+  g('topbar-title').textContent = TITLES[id] || id.toUpperCase();
+  if(id==='report')   { renderReport(); }
+  if(id==='log')      { renderLog(); }
+  if(id==='overview') { renderAll(); }
+  if(id==='settings') { if(API_URL) g('api-url-input') && (g('api-url-input').value=API_URL); }
+}
+
+// ══ RENDER ALL ══
+function renderAll() {
+  renderKPI();
+  renderStockGrid();
+  renderOverviewTable();
+  renderRcvTable();
+  renderIssTable();
+  updateCounts();
+}
+
+// ── KPI ──
+function renderKPI() {
+  const totalIn   = receives.filter(r=>r.status!=='ยกเลิก').reduce((s,r)=>s+r.qty,0);
+  const totalOut  = issues.filter(i=>i.status!=='ยกเลิก').reduce((s,i)=>s+i.qty,0);
+  const totalLeft = totalIn - totalOut;
+  const valIn     = receives.filter(r=>r.status!=='ยกเลิก').reduce((s,r)=>s+r.qty*(prices[r.item]||0),0);
+  const valLeft   = ITEMS.reduce((s,item)=>s+getStock(item)*(prices[item]||0),0);
+  const voids     = receives.filter(r=>r.status==='ยกเลิก').length + issues.filter(i=>i.status==='ยกเลิก').length;
+
+  const kpis = [
+    {cls:'accent', label:'ยอดนำเข้า (ชิ้น)', val: fmt(totalIn),  sub: `฿${fmt2(valIn)}`},
+    {cls:'red',    label:'เบิกจ่ายแล้ว (ชิ้น)', val: fmt(totalOut), sub: `${receives.filter(r=>r.status!=='ยกเลิก').length} รายการ`},
+    {cls:'green',  label:'คงเหลือ (ชิ้น)', val: fmt(totalLeft), sub: `฿${fmt2(valLeft)}`},
+    {cls:'blue',   label:'รายการยกเลิก', val: fmt(voids), sub: 'ทั้ง นำเข้า+เบิก'},
+  ];
+
+  ['kpi-row','report-kpi'].forEach(id => {
+    const el = g(id); if(!el) return;
+    el.innerHTML = kpis.map(k=>`
+      <div class="kpi ${k.cls}">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-val">${k.val}</div>
+        <div class="kpi-sub">${k.sub}</div>
+      </div>`).join('');
+  });
+}
+
+// ── Stock Grid ──
+function renderStockGrid() {
+  const el = g('stock-grid'); if(!el) return;
+  const totalIn = ITEMS.reduce((s,item)=>s+getTotalIn(item),0)||1;
+  el.innerHTML = ITEMS.map(item => {
+    const inQty   = getTotalIn(item);
+    const outQty  = getTotalOut(item);
+    const stock   = inQty - outQty;
+    const pct     = inQty > 0 ? Math.min(100, stock/inQty*100) : 0;
+    const cls     = stock<=0?'low':stock<=5?'warn':'ok';
+    const badge   = stock<=0?'<span class="tag t-low">หมด</span>':stock<=5?'<span class="tag t-warn">เหลือน้อย</span>':'<span class="tag t-ok">ปกติ</span>';
+    return `<div class="stock-card">
+      <div class="sc-name">${item}</div>
+      <div class="sc-row"><span class="sc-lbl">นำเข้า</span><span class="sc-val" style="color:var(--blue)">${fmt(inQty)}</span></div>
+      <div class="sc-row"><span class="sc-lbl">เบิกจ่าย</span><span class="sc-val" style="color:var(--red)">${fmt(outQty)}</span></div>
+      <div class="sc-row"><span class="sc-lbl">คงเหลือ</span><span class="sc-val" style="color:${stock<=0?'var(--red)':stock<=5?'var(--accent)':'var(--green)'}">${fmt(stock)}</span>${badge}</div>
+      <div class="stock-bar"><div class="stock-fill ${cls}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Overview Table ──
+function renderOverviewTable() {
+  const tb = g('overview-table'); if(!tb) return;
+  tb.innerHTML = ITEMS.map((item,i) => {
+    const inQty  = getTotalIn(item);
+    const outQty = getTotalOut(item);
+    const stock  = inQty - outQty;
+    const price  = prices[item] || 0;
+    const val    = stock * price;
+    const badge  = stock<=0?'<span class="tag t-low">หมด</span>':stock<=5?'<span class="tag t-warn">เหลือน้อย</span>':'<span class="tag t-ok">ปกติ</span>';
+    return `<tr>
+      <td class="c" style="font-family:var(--mono);color:var(--ink3)">${i+1}</td>
+      <td style="font-weight:500">${item}</td>
+      <td class="r">${price>0?'฿'+fmt2(price):'—'}</td>
+      <td class="r" style="color:var(--blue)">${fmt(inQty)}</td>
+      <td class="r" style="color:var(--red)">${fmt(outQty)}</td>
+      <td class="r" style="font-weight:700;color:${stock<=0?'var(--red)':stock<=5?'var(--accent)':'var(--green)'}">${fmt(stock)}</td>
+      <td class="r" style="color:var(--ink2)">${price>0?'฿'+fmt2(val):'—'}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Receive Table ──
+function renderRcvTable() {
+  const tb = g('rcv-table'); if(!tb) return;
+  if(!receives.length){tb.innerHTML='<tr><td colspan="6" class="empty-row">ยังไม่มีรายการ</td></tr>';return;}
+  tb.innerHTML = [...receives].reverse().map(r => `<tr style="${r.status==='ยกเลิก'?'opacity:.4':''}">
+    <td class="c" style="font-family:var(--mono);color:var(--ink3)">${r.id}</td>
+    <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.item}</td>
+    <td class="r" style="color:var(--blue);font-family:var(--mono)">${fmt(r.qty)}</td>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${fmtDate(r.date)}</td>
+    <td>${r.status==='ยกเลิก'?'<span class="tag t-void">ยกเลิก</span>':'<span class="tag t-in">ใช้งาน</span>'}</td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-xs btn-blue" onclick="openEdit('receive',${r.id})">✏️</button>
+      <button class="btn btn-xs btn-red" onclick="openDel('receive',${r.id})">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ── Issue Table ──
+function renderIssTable() {
+  const tb = g('iss-table'); if(!tb) return;
+  if(!issues.length){tb.innerHTML='<tr><td colspan="7" class="empty-row">ยังไม่มีรายการ</td></tr>';return;}
+  tb.innerHTML = [...issues].reverse().map(i => `<tr style="${i.status==='ยกเลิก'?'opacity:.4':''}">
+    <td class="c" style="font-family:var(--mono);color:var(--ink3)">${i.id}</td>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${fmtDate(i.date)}</td>
+    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.item}</td>
+    <td class="r" style="color:var(--red);font-family:var(--mono)">${fmt(i.qty)}</td>
+    <td>${i.person||'—'}</td>
+    <td>${i.status==='ยกเลิก'?'<span class="tag t-void">ยกเลิก</span>':'<span class="tag t-out">เบิกแล้ว</span>'}</td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-xs btn-blue" onclick="openEdit('issue',${i.id})">✏️</button>
+      <button class="btn btn-xs btn-red" onclick="openDel('issue',${i.id})">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ── Report Table ──
+function renderReport() {
+  renderKPI();
+  const tb = g('report-table'); if(!tb) return;
+  tb.innerHTML = ITEMS.map((item,i) => {
+    const inQty  = getTotalIn(item);
+    const outQty = getTotalOut(item);
+    const stock  = inQty - outQty;
+    const price  = prices[item] || 0;
+    const valIn  = inQty * price;
+    const valOut = outQty * price;
+    const valLeft= stock * price;
+    return `<tr>
+      <td class="c" style="font-family:var(--mono);color:var(--ink3)">${i+1}</td>
+      <td style="font-weight:500">${item}</td>
+      <td class="r">${price>0?'฿'+fmt2(price):'—'}</td>
+      <td class="r" style="color:var(--blue)">${fmt(inQty)}</td>
+      <td class="r" style="color:var(--blue)">${price>0?'฿'+fmt2(valIn):'—'}</td>
+      <td class="r" style="color:var(--red)">${fmt(outQty)}</td>
+      <td class="r" style="color:var(--red)">${price>0?'฿'+fmt2(valOut):'—'}</td>
+      <td class="r" style="font-weight:700;color:${stock<=0?'var(--red)':stock<=5?'var(--accent)':'var(--green)'}">${fmt(stock)}</td>
+      <td class="r" style="color:var(--green)">${price>0?'฿'+fmt2(valLeft):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Log Table ──
+function renderLog() {
+  const tb = g('log-table'); if(!tb) return;
+  const f = g('log-filter')?.value||'';
+  let rows = [...logs].reverse();
+  if(f) rows = rows.filter(l=>l.action===f);
+  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty-row">ยังไม่มีประวัติ</td></tr>';return;}
+  const aColors = {'นำเข้า':'t-in','เบิกจ่าย':'t-out','แก้ไข':'t-warn','ลบ':'t-low','ยกเลิก':'t-void'};
+  tb.innerHTML = rows.map((l,i) => `<tr>
+    <td class="c" style="font-family:var(--mono);color:var(--ink3)">${i+1}</td>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap">${l.dt}</td>
+    <td><span class="tag ${aColors[l.action]||'t-warn'}">${l.action}</span></td>
+    <td style="font-family:var(--mono);font-size:11px">${l.sheet}</td>
+    <td>${l.item}</td>
+    <td class="r" style="font-family:var(--mono)">${l.qty||'—'}</td>
+    <td>${l.user||'—'}</td>
+    <td style="color:var(--ink3)">${l.note||'—'}</td>
+  </tr>`).join('');
+}
+
+function updateCounts() {
+  setText('cnt-receive', receives.filter(r=>r.status!=='ยกเลิก').length);
+  setText('cnt-issue',   issues.filter(i=>i.status!=='ยกเลิก').length);
+  setText('cnt-log',     logs.length);
+}
+
+// ══ SAVE FUNCTIONS ══
+function saveReceive() {
+  const item   = g('rcv-item').value;
+  const qty    = parseInt(g('rcv-qty').value)||0;
+  const price  = parseFloat(g('rcv-price').value)||0;
+  const date   = g('rcv-date').value;
+  const person = g('rcv-person').value.trim();
+  const note   = g('rcv-note').value.trim();
+  if(!item){showAlert('alert-rcv','err','⚠ เลือกรายการอุปกรณ์');return;}
+  if(qty<=0){showAlert('alert-rcv','err','⚠ ระบุจำนวนนำเข้า');return;}
+
+  const id = rcvId++;
+  if(price>0) prices[item] = price;
+  receives.push({id, item, qty, price, date, person, note, status:'ใช้งาน'});
+  addLog('นำเข้า','📥 นำเข้า',item,qty,person,note);
+  syncWrite('นำเข้า',{item,qty,price,date,person,note,status:'ใช้งาน'});
+  renderAll();
+  resetRcvForm();
+  showAlert('alert-rcv','ok',`✅ นำเข้า "${item}" ${fmt(qty)} ชิ้น`);
+  toast(`📥 นำเข้า ${item} ×${qty}`,'ok');
+}
+
+function saveIssue() {
+  const item    = g('iss-item').value;
+  const qty     = parseInt(g('iss-qty').value)||0;
+  const date    = g('iss-date').value;
+  const person  = g('iss-person').value.trim();
+  const province= g('iss-province').value.trim();
+  const purpose = g('iss-purpose').value.trim();
+  const note    = g('iss-note').value.trim();
+  if(!item){showAlert('alert-iss','err','⚠ เลือกรายการอุปกรณ์');return;}
+  if(qty<=0){showAlert('alert-iss','err','⚠ ระบุจำนวนเบิก');return;}
+  if(!person){showAlert('alert-iss','err','⚠ ระบุผู้เบิก');return;}
+  if(getStock(item)<qty){showAlert('alert-iss','err',`⚠ สต็อกไม่พอ (คงเหลือ ${fmt(getStock(item))} ชิ้น)`);return;}
+
+  const id = issId++;
+  issues.push({id,item,qty,date,person,province,purpose,note,status:'ใช้งาน'});
+  addLog('เบิกจ่าย','📤 เบิกจ่าย',item,qty,person,note);
+  syncWrite('เบิกจ่าย',{item,qty,date,person,province,purpose,note,status:'ใช้งาน'});
+  renderAll();
+  resetIssForm();
+  showAlert('alert-iss','ok',`✅ เบิก "${item}" ${fmt(qty)} ชิ้น`);
+  toast(`📤 เบิก ${item} ×${qty}`,'warn');
+}
+
+// ══ EDIT ══
+function openEdit(type, id) {
+  const r = type==='receive' ? receives.find(x=>x.id===id) : issues.find(x=>x.id===id);
+  if(!r) return;
+  editState = {type, id};
+  let body = '';
+  if(type==='receive') {
+    body = `<div class="form-grid" style="margin-bottom:10px">
+      <div class="fg"><label>รายการ</label>
+        <select id="e-item" class="fc">${ITEMS.map(i=>`<option value="${i}" ${r.item===i?'selected':''}>${i}</option>`).join('')}</select></div>
+      <div class="fg"><label>จำนวน</label><input type="number" id="e-qty" class="fc" value="${r.qty}"></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:10px">
+      <div class="fg"><label>ราคา/หน่วย</label><input type="number" id="e-price" class="fc" value="${r.price||0}" step="0.01"></div>
+      <div class="fg"><label>วันที่</label><input type="date" id="e-date" class="fc" value="${r.date}"></div>
+    </div>
+    <div class="fg"><label>ผู้รับ / แหล่งที่มา</label><input type="text" id="e-person" class="fc" value="${r.person||''}"></div>
+    <div class="fg" style="margin-top:10px"><label>หมายเหตุ</label><input type="text" id="e-note" class="fc" value="${r.note||''}"></div>`;
+  } else {
+    body = `<div class="form-grid" style="margin-bottom:10px">
+      <div class="fg"><label>รายการ</label>
+        <select id="e-item" class="fc">${ITEMS.map(i=>`<option value="${i}" ${r.item===i?'selected':''}>${i}</option>`).join('')}</select></div>
+      <div class="fg"><label>จำนวน</label><input type="number" id="e-qty" class="fc" value="${r.qty}"></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:10px">
+      <div class="fg"><label>วันที่</label><input type="date" id="e-date" class="fc" value="${r.date}"></div>
+      <div class="fg"><label>ผู้เบิก</label><input type="text" id="e-person" class="fc" value="${r.person||''}"></div>
+    </div>
+    <div class="form-grid">
+      <div class="fg"><label>จังหวัด</label><input type="text" id="e-province" class="fc" value="${r.province||''}"></div>
+      <div class="fg"><label>วัตถุประสงค์</label><input type="text" id="e-purpose" class="fc" value="${r.purpose||''}"></div>
+    </div>
+    <div class="fg" style="margin-top:10px"><label>หมายเหตุ</label><input type="text" id="e-note" class="fc" value="${r.note||''}"></div>`;
+  }
+  g('em-title').textContent = `✏️ แก้ไข — ${type==='receive'?'นำเข้า':'เบิกจ่าย'} #${id}`;
+  g('em-body').innerHTML = body;
+  g('edit-modal').classList.add('open');
+}
+
+function confirmEdit() {
+  if(!editState) return;
+  const {type, id} = editState;
+  const r = type==='receive' ? receives.find(x=>x.id===id) : issues.find(x=>x.id===id);
+  if(!r) return;
+  const oldItem = r.item;
+  r.item   = g('e-item')?.value || r.item;
+  r.qty    = parseInt(g('e-qty')?.value)||r.qty;
+  r.date   = g('e-date')?.value || r.date;
+  r.person = g('e-person')?.value.trim() || r.person;
+  r.note   = g('e-note')?.value.trim() || '';
+  if(type==='receive') {
+    r.price = parseFloat(g('e-price')?.value)||r.price;
+    if(r.price>0) prices[r.item] = r.price;
+  } else {
+    r.province = g('e-province')?.value.trim() || '';
+    r.purpose  = g('e-purpose')?.value.trim() || '';
+  }
+  addLog('แก้ไข',type==='receive'?'📥 นำเข้า':'📤 เบิกจ่าย',r.item,r.qty,r.person,`แก้ไขจาก ${oldItem}`);
+  if(r.rowId) syncEdit(type==='receive'?'นำเข้า':'เบิกจ่าย', r);
+  closeModal('edit-modal'); editState=null;
+  renderAll(); toast('✏️ แก้ไขสำเร็จ','ok');
+}
+
+// ══ DELETE ══
+function openDel(type, id) {
+  const r = type==='receive' ? receives.find(x=>x.id===id) : issues.find(x=>x.id===id);
+  if(!r) return;
+  deleteState = {type, id};
+  g('del-msg').textContent = `ต้องการลบ "${r.item}" ×${fmt(r.qty)} ใช่หรือไม่?`;
+  g('del-modal').classList.add('open');
+}
+
+function confirmDelete() {
+  if(!deleteState) return;
+  const {type, id} = deleteState;
+  let arr = type==='receive' ? receives : issues;
+  const r = arr.find(x=>x.id===id);
+  if(r) {
+    addLog('ลบ',type==='receive'?'📥 นำเข้า':'📤 เบิกจ่าย',r.item,r.qty,'',`ลบรายการ`);
+    if(r.rowId) syncDelete(type==='receive'?'นำเข้า':'เบิกจ่าย',r.rowId);
+  }
+  if(type==='receive') receives = receives.filter(x=>x.id!==id);
+  else issues = issues.filter(x=>x.id!==id);
+  closeModal('del-modal'); deleteState=null;
+  renderAll(); toast('🗑 ลบแล้ว','');
+}
+
+// ══ VOID ══
+function voidItem(type, id) {
+  const r = type==='receive' ? receives.find(x=>x.id===id) : issues.find(x=>x.id===id);
+  if(!r) return;
+  r.status = r.status==='ยกเลิก' ? 'ใช้งาน' : 'ยกเลิก';
+  addLog('ยกเลิก',type==='receive'?'📥 นำเข้า':'📤 เบิกจ่าย',r.item,r.qty,'',r.status==='ยกเลิก'?'ยกเลิกรายการ':'คืนสถานะ');
+  if(r.rowId) syncVoid(type==='receive'?'นำเข้า':'เบิกจ่าย',r.rowId,r.status);
+  renderAll(); toast(r.status==='ยกเลิก'?'⊘ ยกเลิกแล้ว':'✅ คืนสถานะแล้ว','warn');
+}
+
+// ── Select Modal ──
+function openSelectModal(type, action) {
+  const arr   = type==='receive' ? receives : issues;
+  const label = {edit:'✏️ แก้ไข',delete:'🗑 ลบ',void:'⊘ ยกเลิก'}[action];
+  g('sm-title').textContent = `${label} — เลือกรายการ ${type==='receive'?'นำเข้า':'เบิกจ่าย'}`;
+  if(!arr.length){toast('ยังไม่มีรายการ','warn');return;}
+  g('sm-body').innerHTML = `<div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>รายการ</th><th>จำนวน</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody>${[...arr].reverse().map((r,i) => {
+      const stBadge = r.status==='ยกเลิก'?'<span class="tag t-void">ยกเลิก</span>':'<span class="tag t-ok">ใช้งาน</span>';
+      let btnHtml = '';
+      if(action==='edit')   btnHtml = `<button class="btn btn-xs btn-blue" onclick="closeModal('select-modal');openEdit('${type}',${r.id})">✏️</button>`;
+      if(action==='delete') btnHtml = `<button class="btn btn-xs btn-red" onclick="closeModal('select-modal');openDel('${type}',${r.id})">🗑</button>`;
+      if(action==='void')   btnHtml = `<button class="btn btn-xs btn-orange" onclick="closeModal('select-modal');voidItem('${type}',${r.id})">⊘</button>`;
+      return `<tr><td style="font-family:var(--mono);color:var(--ink3)">${i+1}</td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.item}</td>
+        <td class="r" style="font-family:var(--mono)">${fmt(r.qty)}</td>
+        <td>${stBadge}</td><td>${btnHtml}</td></tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+  g('select-modal').classList.add('open');
+}
+
+// ══ HELPERS ══
+function getTotalIn(item)  { return receives.filter(r=>r.item===item&&r.status!=='ยกเลิก').reduce((s,r)=>s+r.qty,0); }
+function getTotalOut(item) { return issues.filter(i=>i.item===item&&i.status!=='ยกเลิก').reduce((s,i)=>s+i.qty,0); }
+function getStock(item)    { return getTotalIn(item) - getTotalOut(item); }
+
+function updateIssStock() {
+  const item = g('iss-item')?.value;
+  const el   = g('iss-stock');
+  if(el) el.value = item ? `${fmt(getStock(item))} ชิ้น` : '';
+}
+
+function addLog(action, sheet, item, qty, user, note) {
+  const now = new Date().toLocaleString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+  logs.push({id:logId++, dt:now, action, sheet, item, qty, user:user||'', note:note||''});
+  syncWriteLog({dt:now,action,sheet,item,qty,user,note});
+}
+
+// ══ API SYNC ══
+function jsonpCall(baseUrl, params, timeout=12000) {
+  return new Promise(resolve => {
+    const cb = '_cb_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    const qs = new URLSearchParams({...params, callback:cb}).toString();
+    const script = document.createElement('script');
+    let done = false;
+    const cleanup = () => { done=true; delete window[cb]; script.parentNode&&script.parentNode.removeChild(script); };
+    window[cb] = data => { cleanup(); resolve(data); };
+    setTimeout(() => { if(!done){cleanup();resolve(null);} }, timeout);
+    script.onerror = () => { cleanup(); resolve(null); };
+    script.src = baseUrl+'?'+qs;
+    document.head.appendChild(script);
+  });
+}
+
+async function apiCall(params) {
+  if(!API_URL) return null;
+  try {
+    const r = await fetch(API_URL+'?'+new URLSearchParams(params).toString(),{method:'GET',mode:'cors'});
+    return await r.json();
+  } catch {
+    return await jsonpCall(API_URL, params);
+  }
+}
+
+async function syncWrite(sheet, data) {
+  if(!API_URL) return;
+  apiCall({action:'write',sheet,...data}).catch(()=>{});
+}
+
+async function syncEdit(sheet, r) {
+  if(!API_URL||!r.rowId) return;
+  apiCall({action:'edit',sheet,rowId:r.rowId,...r}).catch(()=>{});
+}
+
+async function syncDelete(sheet, rowId) {
+  if(!API_URL||!rowId) return;
+  apiCall({action:'delete',sheet,rowId}).catch(()=>{});
+}
+
+async function syncVoid(sheet, rowId, status) {
+  if(!API_URL||!rowId) return;
+  apiCall({action:'void',sheet,rowId,status}).catch(()=>{});
+}
+
+async function syncWriteLog(data) {
+  if(!API_URL) return;
+  apiCall({action:'write',sheet:'ประวัติ',...data}).catch(()=>{});
+}
+
+async function loadFromSheet() {
+  if(!API_URL) return;
+  setSyncStatus('loading');
+  try {
+    const [rcvRes, issRes] = await Promise.all([
+      apiCall({action:'read',sheet:'นำเข้า'}),
+      apiCall({action:'read',sheet:'เบิกจ่าย'}),
+    ]);
+    if(rcvRes?.ok && rcvRes.data?.length) {
+      receives = []; rcvId = 1;
+      rcvRes.data.forEach(d => {
+        if(d.price) prices[d.item] = d.price;
+        receives.push({id:rcvId++,item:d.item||'',qty:Number(d.qty)||0,price:Number(d.price)||0,
+          date:d.date||'',person:d.person||'',note:d.note||'',status:d.status||'ใช้งาน',rowId:d.rowId});
+      });
+    }
+    if(issRes?.ok && issRes.data?.length) {
+      issues = []; issId = 1;
+      issRes.data.forEach(d => {
+        issues.push({id:issId++,item:d.item||'',qty:Number(d.qty)||0,date:d.date||'',
+          person:d.person||'',province:d.province||'',purpose:d.purpose||'',
+          note:d.note||'',status:d.status||'ใช้งาน',rowId:d.rowId});
+      });
+    }
+    renderAll();
+    setSyncStatus('ok');
+  } catch(e) {
+    setSyncStatus('err');
+  }
+}
+
+async function syncAll() {
+  if(!API_URL){toast('⚠ ยังไม่ได้ตั้งค่า URL','warn');return;}
+  await loadFromSheet();
+  toast('↺ Sync เรียบร้อย','ok');
+}
+
+function setSyncStatus(s) {
+  const el = g('sync-status');
+  if(s==='ok')      el.textContent = '● เชื่อมต่อแล้ว', el.className='sb-status ok';
+  else if(s==='err') el.textContent = '● เชื่อมต่อไม่ได้', el.className='sb-status err';
+  else               el.textContent = '● กำลัง sync...', el.className='sb-status';
+  const ci = g('conn-info');
+  if(ci) ci.textContent = API_URL||'ยังไม่ได้ตั้งค่า URL';
+}
+
+// ── Settings ──
+function saveApiUrl() {
+  const url = g('api-url-input')?.value.trim()||'';
+  if(!url.startsWith('https://script.google.com/')) {
+    g('api-status').innerHTML='<span style="color:var(--red)">❌ URL ไม่ถูกต้อง</span>'; return;
+  }
+  API_URL = url;
+  localStorage.setItem('send_equip_api', url);
+  g('api-status').innerHTML='<span style="color:var(--green)">✅ บันทึกแล้ว — กำลัง sync...</span>';
+  toast('✅ บันทึก URL สำเร็จ','ok');
+  loadFromSheet();
+}
+
+async function testApiUrl() {
+  const url = g('api-url-input')?.value.trim()||'';
+  if(!url){g('api-status').textContent='⚠ ใส่ URL ก่อน';return;}
+  g('api-status').textContent='↺ กำลังทดสอบ...';
+  const json = await jsonpCall(url,{action:'read',sheet:'นำเข้า'});
+  if(json?.ok) g('api-status').innerHTML=`<span style="color:var(--green)">✅ เชื่อมต่อสำเร็จ! พบ ${json.data?.length||0} รายการ</span>`;
+  else g('api-status').innerHTML='<span style="color:var(--red)">❌ เชื่อมต่อไม่ได้ — ตรวจ Deploy และ Access:Anyone</span>';
+}
+
+// ── Reset forms ──
+function resetRcvForm() {
+  ['rcv-item','rcv-qty','rcv-price','rcv-person','rcv-note'].forEach(id=>{const e=g(id);if(e)e.value='';});
+  g('rcv-date').value=today();
+}
+function resetIssForm() {
+  ['iss-item','iss-qty','iss-person','iss-province','iss-purpose','iss-note','iss-stock'].forEach(id=>{const e=g(id);if(e)e.value='';});
+  g('iss-date').value=today();
+}
+function setRcvMode() { resetRcvForm(); g('rcv-item').focus(); }
+function setIssMode() { resetIssForm(); g('iss-item').focus(); }
+
+// ── Export CSV ──
+function exportCSV() {
+  const hdr = ['#','รายการ','ราคา/หน่วย','นำเข้า(ชิ้น)','มูลค่านำเข้า','เบิกจ่าย(ชิ้น)','คงเหลือ(ชิ้น)','มูลค่าคงเหลือ'];
+  const rows = [hdr,...ITEMS.map((item,i)=>{
+    const inQty=getTotalIn(item),outQty=getTotalOut(item),stock=inQty-outQty,price=prices[item]||0;
+    return [i+1,item,price,inQty,inQty*price,outQty,stock,stock*price];
+  })];
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='SENd_อุปกรณ์_'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+  toast('⬇ Export CSV สำเร็จ','ok');
+}
+
+// ── Utils ──
+function g(id){return document.getElementById(id);}
+function setText(id,v){const e=g(id);if(e)e.textContent=v;}
+function today(){return new Date().toISOString().split('T')[0];}
+function fmt(n){return Number(n||0).toLocaleString('th-TH');}
+function fmt2(n){return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtDate(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});}catch{return d;}}
+function closeModal(id){g(id).classList.remove('open');}
+function showAlert(id,type,msg){const e=g(id);if(!e)return;e.innerHTML=`<div class="alert ${type==='ok'?'a-ok':'a-err'}">${msg}</div>`;setTimeout(()=>{if(e)e.innerHTML='';},5000);}
+function toast(msg,type){const w=g('toast-wrap');const el=document.createElement('div');el.className='toast'+(type?' '+type:'');el.textContent=msg;w.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.remove(),300);},3200);}
+
+init();
+</script>
+</body>
+</html>
